@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.5 (2026-12-20)
+
+- Safety fix: questions about the scene no longer get a reassuring answer while the app can't see.
+  With the camera or Frigate offline, "Is the path clear?" said "Nothing I can detect is in your
+  path." It now says "I can't see right now. The camera is offline." The same goes for "What's
+  ahead?", "Describe the room", "Who's there?", sides, objects and counts, and before the camera
+  is ready. "Where is Jordan?" says it first, then when Jordan was last seen.
+- Tests: 114 (25 new).
+
 ## 0.2.4 (2026-12-20)
 
 - When `sounddevice` can't load, `numpy` stays available. Before, both were imported together, so
