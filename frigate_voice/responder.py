@@ -67,6 +67,11 @@ def ago(seconds: float) -> str:
     return "a minute ago" if m == 1 else (f"{m} minutes ago" if m < 60 else "over an hour ago")
 
 
+# Questions about what's in view. Their answers mean nothing while the camera can't be used.
+SCENE_INTENTS = {"whats_ahead", "who", "find_object", "count", "describe_scene", "describe_side",
+                 "path_clear"}
+
+
 # Automatic constructor for the class below.
 @dataclass
 # The app's current condition, shared with app.py.
@@ -129,8 +134,31 @@ class Responder:
         if handler is None:
             # ...apologize.
             return Reply("Sorry, I didn't catch that. Say help to hear the commands.")
+        # If it's a question about the scene, check that the app can see.
+        blind = self._cannot_see() if intent.name in SCENE_INTENTS else None
+        # If it can't...
+        if blind:
+            # ...say so. "Nothing in your path" would sound like good news.
+            return Reply(blind)
         # Otherwise run it and return its answer.
         return handler(intent)
+
+    # Why the app can't see right now, or None if it can.
+    def _cannot_see(self) -> str | None:
+        # If Frigate is offline...
+        if self.state.frigate_online is False:
+            # ...that's why.
+            return "I can't see right now. Frigate is offline."
+        # If the camera is offline...
+        if self.state.camera_online is False:
+            # ...that's why.
+            return "I can't see right now. The camera is offline."
+        # If the camera hasn't been heard from yet...
+        if self.state.camera_online is None:
+            # ...that's why.
+            return "I can't see right now. Waiting for the camera."
+        # Otherwise it can see.
+        return None
 
     # ------------------------------------------------------------------ intents
 
@@ -303,6 +331,10 @@ class Responder:
             where = ", ".join(x for x in (obj.direction, obj.range) if x)
             # ...and say so.
             return Reply(f"Yes, {name} is {where or 'in view'}.", obj.direction)
+        # If the app can't see, say that first.
+        blind = self._cannot_see()
+        # As the start of the answer.
+        prefix = f"{blind} " if blind else ""
         # Otherwise, have they been seen before?
         seen = next((s for n, s in self.world.last_seen.items() if n.lower() == name.lower()), None)
         # If so...
@@ -310,9 +342,9 @@ class Responder:
             # ...recall which side...
             where = f", {seen.direction}" if seen.direction else ""
             # ...and say when.
-            return Reply(f"I don't see {name} now. Last seen {ago(now - seen.time)}{where}.")
+            return Reply(f"{prefix}I don't see {name} now. Last seen {ago(now - seen.time)}{where}.")
         # Never seen.
-        return Reply(f"I don't see {name}.")
+        return Reply(f"{prefix}I don't see {name}.")
 
     # "Where is the chair".
     def _find_object(self, intent: Intent) -> Reply:

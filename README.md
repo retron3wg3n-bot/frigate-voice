@@ -36,7 +36,7 @@ to the side the object is on.
 | Answer latency | ≤ 2 s | 37 of 37 within 2 s (max 0.80 s after recognition) |
 | Detection rate | 5 fps | 5.0 fps |
 | CPU use | average ≤ 80% | 14–28% average per run |
-| Automated tests | all pass | 89 of 89 |
+| Automated tests | all pass | 114 of 114 |
 
 ## Credits
 
