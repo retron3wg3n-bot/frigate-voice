@@ -13,6 +13,10 @@ accelerator. My Python app listens to Frigate over MQTT, keeps track of what's i
 handles the speech: offline voice commands, spoken answers, and prioritized warnings panned
 to the side the object is on.
 
+![Frigate Voice demo: spoken warnings, a room description and answers to questions, replayed from recorded Frigate messages](docs/images/demo.gif)
+
+*The built-in demo replay (`--replay samples/demo_replay.jsonl --dry-run`): what the app says, and which side it plays on, with no camera or microphone needed.*
+
 ## Quick start
 
 1. Set up Debian, Docker, the camera and Frigate NVR: follow
