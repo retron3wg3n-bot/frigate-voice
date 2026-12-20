@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.6 (2026-12-20)
+
+- Safety fix: when two urgent obstacles appeared together, only the first was announced. The second
+  was dropped until Frigate next sent news of it, which may be never for something that stays put.
+  An urgent warning that can't be spoken is now kept, and spoken when the voice is free if it's still
+  true. It waits while the user is giving a command, and is forgotten if the obstacle goes, warnings
+  are turned off or the camera is lost.
+- The log records these warnings with their real delay from the camera frame, so `--report` can
+  show more warnings over 1.5 s than before.
+- Less urgent warnings are still dropped when the voice is busy.
+- Tests: 125 (11 new).
+
 ## 0.2.5 (2026-12-20)
 
 - Safety fix: questions about the scene no longer get a reassuring answer while the app can't see.

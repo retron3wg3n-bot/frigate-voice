@@ -1,7 +1,7 @@
 # Design
 
 How Frigate Voice works inside, why it's built this way, and where it falls short. For what it
-does and how to run it, see the [README](../README.md). This describes version 0.2.5.
+does and how to run it, see the [README](../README.md). This describes version 0.2.6.
 
 ## Goals
 
@@ -65,7 +65,8 @@ Frigate is used unmodified.
 1. Frigate publishes an object to `frigate/events` when it appears, changes zone or leaves.
 2. `WorldModel` updates that object's direction, range and recent history.
 3. `AlertPolicy` gives it a priority, then applies the age limit, cooldown and rate limit.
-4. `Speaker` plays it, interrupts something less important, or drops it.
+4. `Speaker` plays it, interrupts something less important, or drops it. A dropped urgent warning is
+   checked again when the voice is free.
 5. The log records the time from the camera frame to the first sound.
 
 ### Threads
@@ -107,7 +108,7 @@ A chair that never moves sends no new messages, so it would be missing after a r
 and when the camera or Frigate comes back, the app asks Frigate's API what it is already tracking.
 These objects can be described and found, but aren't announced as new warnings.
 
-### Interrupt by priority, and drop rather than queue
+### Interrupt by priority, and recheck rather than queue
 
 | Priority | Examples |
 | --- | --- |
@@ -119,7 +120,11 @@ These objects can be described and found, but aren't announced as new warnings.
 
 A more important message cuts off a less important one. A warning that isn't more important than
 what is playing is dropped, because a late warning describes a scene that has changed. Answers and
-status messages wait their turn. See the first two known limits below for what this costs.
+status messages wait their turn.
+
+Urgent warnings are the exception. The app remembers which object was missed, not the words, and when
+the voice is free it checks that object again and describes it as it is then. Until 0.2.6 they were
+simply dropped, so the second of two obstacles could go unspoken.
 
 ### Parse commands with rules
 
@@ -169,36 +174,34 @@ sound at the same moment.
 
 ## Testing
 
-114 automated tests cover the logic with simulated Frigate messages and a fake sound card. A replay
+125 automated tests cover the logic with simulated Frigate messages and a fake sound card. A replay
 runs the whole app on recorded-style messages. GitHub Actions runs both on Python 3.11 and 3.13.
 Real cameras, microphones and speakers are tested by hand; `--check` diagnoses a setup and
 `--report` measures a live run against the targets.
 
 ## Known limits
 
-The first three were confirmed by feeding simulated messages to version 0.2.4, and haven't changed since.
+The first two were confirmed by feeding simulated messages to version 0.2.4, and haven't changed since.
 
-1. **One of two simultaneous hazards can go unspoken.** If a second urgent obstacle appears while the
-   first is being announced, it is dropped, and isn't retried until Frigate next updates it.
-2. **"Resume" doesn't review the scene.** An obstacle that arrived while warnings were off is
+1. **"Resume" doesn't review the scene.** An obstacle that arrived while warnings were off is
    announced only after its next update.
-3. **A still object can linger.** Objects marked stationary never expire, so if Frigate's "left"
+2. **A still object can linger.** Objects marked stationary never expire, so if Frigate's "left"
    message is missed, they stay until the connection or camera resets.
-4. **Speech recognition misses commands.** In the December 2026 live runs, 9 of 37 commands (24%)
+3. **Speech recognition misses commands.** In the December 2026 live runs, 9 of 37 commands (24%)
    were not understood, against a target of under 20%. The small offline model and fixed phrase list keep speech private and fast, at the cost
    of accuracy in a real room.
-5. **Sign reading is unreliable.** It rarely worked in live tests. It needs better cropping and light,
+4. **Sign reading is unreliable.** It rarely worked in live tests. It needs better cropping and light,
    and larger text.
-6. **Range is an estimate** from zones and typical heights, not a measurement.
-7. **One fixed camera.** It covers one space and doesn't move with the user. Left and right are the
+5. **Range is an estimate** from zones and typical heights, not a measurement.
+6. **One fixed camera.** It covers one space and doesn't move with the user. Left and right are the
    camera's, or mirrored if it faces the user.
-8. **Voice can't interrupt speech.** The microphone is ignored while the app talks, so cutting it off
+7. **Voice can't interrupt speech.** The microphone is ignored while the app talks, so cutting it off
    needs the push-to-talk key. That key also silences an urgent warning.
-9. **Not yet tested with people who are blind or have low vision.**
+8. **Not yet tested with people who are blind or have low vision.**
 
 ## Next steps
 
-1. Keep dropped urgent warnings and recheck them when speech ends and on "resume".
+1. Check what is in view on "resume", and announce anything urgent.
 2. Recheck long-lived stationary objects against Frigate's API.
 3. Try a larger speech model, and crop signs before reading them.
 4. Test with people who are blind or have low vision, and let that decide what comes next.

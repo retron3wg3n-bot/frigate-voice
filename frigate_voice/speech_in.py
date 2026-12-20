@@ -199,12 +199,18 @@ class VoskListener(threading.Thread):
             # ...and report failure.
             return False
 
+    # Whether the user is giving a command right now.
+    @property
+    def listening(self) -> bool:
+        # True until the listening window closes.
+        return time.time() < self._active_until
+
     # Start listening for a command.
     def listen_now(self) -> None:
         """Open a listening window (key press or wake word)."""
-        self.speaker.stop()  # pressing the key also cuts off whatever is being said
-        # Accept speech for the next few seconds.
+        # Accept speech for the next few seconds. Set first, so nothing new is said once speech stops.
         self._active_until = time.time() + self.cfg.listen_seconds
+        self.speaker.stop()  # pressing the key also cuts off whatever is being said
         # Beep so the user knows to speak.
         self.speaker.beep("start")
 
