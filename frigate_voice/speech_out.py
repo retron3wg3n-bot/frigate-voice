@@ -41,16 +41,23 @@ from .config import SpeechOutCfg
 # This file's logger.
 log = logging.getLogger(__name__)
 
-try:  # optional: audio playback with panning and earcons
+try:
     # Fast number handling, for sound.
     import numpy as np
-    # Plays sound.
-    import sounddevice as sd
-# If either is missing...
+# If it's missing...
 except Exception:  # noqa: BLE001
-    # ...carry on without it...
+    # ...carry on without it.
     np = None
-    # ...and without sound playback.
+
+try:  # optional: audio playback with panning and earcons
+    # Plays sound. Kept apart from numpy: this also fails when the PortAudio library won't load.
+    import sounddevice as sd
+# If it's missing...
+except Exception:  # noqa: BLE001
+    # ...carry on without sound playback.
+    sd = None
+# Playback needs both.
+if np is None:
     sd = None
 
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.4 (2026-12-20)
+
+- When `sounddevice` can't load, `numpy` stays available. Before, both were imported together, so
+  losing sound also lost `numpy`, and three audio player tests failed on GitHub's machines.
+- Added GitHub Actions: lint, tests and the demo replay on every push and pull request.
+
 ## 0.2.3 (2026-12-19)
 
 - The demo replay (`--replay ... --dry-run`) works straight after cloning: with no `config.yaml`,
