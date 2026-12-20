@@ -38,6 +38,7 @@ up the first object detection model in Frigate and took part in the live tests.
 | --- | --- | --- |
 | Warning latency | ≤ 1.5 s, 9 of 10 | 99 of 99 within 1.5 s (max 1.18 s) |
 | Answer latency | ≤ 2 s | 37 of 37 within 2 s (max 0.80 s after recognition) |
+| Commands not understood | below 20% | 9 of 37 (24%): **target missed** |
 | Detection rate | 5 fps | 5.0 fps |
 | CPU use | average ≤ 80% | 14–28% average per run |
 | Automated tests | all pass | 114 of 114 |
@@ -88,7 +89,7 @@ tone, then speak. Or set `mode: wake_word` and start with "assistant", e.g. "ass
 | "Where is Jordan?" / "Is Jordan here?" | "Yes, Jordan is left, near." or "I don't see Jordan now. Last seen 2 minutes ago, ahead." |
 | "Is there a chair?" / "Where is my phone?" / "Is there a cup on my left?" | "Chair, left, close." or "I don't see a phone." |
 | "How many people?" | "There are two people." |
-| "Read the sign" | "Reading. Room 204." |
+| "Read the sign" (experimental: rarely worked in live tests) | "Reading. Room 204." |
 | "Repeat" | The last answer again |
 | "Quiet" / "Resume" | Turns automatic warnings off / on |
 | "Louder" / "Softer" / "Faster" / "Slower" | Adjusts the voice |
@@ -227,6 +228,7 @@ Run `./run.sh --check` first: it tests each link and prints the fix. The app als
 | `frigate_voice/sign_reader.py` | Text reading with Tesseract |
 | `frigate_voice/doctor.py` | `--check` setup diagnosis |
 | `frigate_voice/report.py` | `--report` performance summary from the logs |
+| [`docs/DESIGN.md`](docs/DESIGN.md) | Architecture, design decisions and known limits |
 | `docs/SETUP-FRIGATE-NVR.md`, `docs/REQUIREMENTS.md`, `docs/ABOUT-FRIGATE.md` | Setup guide, requirements, background on Frigate |
 | `deploy/` | Mosquitto config, docker-compose example, Frigate Phase 5 additions |
 | `install.sh`, `run.sh` | Installer and launcher |
