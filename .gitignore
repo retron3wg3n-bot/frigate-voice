@@ -1,0 +1,9 @@
+.venv/
+models/
+logs/
+config.yaml
+__pycache__/
+*.pyc
+.pytest_cache/
+*.bak
+.coverage

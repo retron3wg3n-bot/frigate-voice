@@ -1,0 +1,25 @@
+# Recorded-style Frigate messages for testing without a camera:
+#   python -m frigate_voice --replay samples/demo_replay.jsonl --dry-run
+# "t" = seconds from start. Lines with "say" are voice commands.
+# Boxes are pixels at the detect size in config.yaml (896x512).
+{"t": 0.5, "topic": "frigate/front_door/status/detect", "payload": "online"}
+{"t": 1.0, "topic": "frigate/events", "payload": {"type": "new", "after": {"id": "1.0-chair", "camera": "front_door", "label": "chair", "score": 0.82, "box": [360, 330, 500, 500], "current_zones": ["ahead_close"], "stationary": true, "sub_label": null}}}
+{"t": 1.5, "topic": "frigate/events", "payload": {"type": "new", "after": {"id": "1.5-couch", "camera": "front_door", "label": "couch", "score": 0.78, "box": [20, 260, 300, 400], "current_zones": ["left_near"], "stationary": true, "sub_label": null}}}
+{"t": 1.8, "topic": "frigate/events", "payload": {"type": "new", "after": {"id": "1.8-cup", "camera": "front_door", "label": "cup", "score": 0.71, "box": [700, 250, 730, 285], "current_zones": ["right_near"], "stationary": true, "sub_label": null}}}
+{"t": 2.5, "topic": "frigate/events", "payload": {"type": "new", "after": {"id": "2.0-person", "camera": "front_door", "label": "person", "score": 0.91, "box": [630, 100, 690, 300], "current_zones": ["right_far"], "stationary": false, "sub_label": null}}}
+{"t": 3.0, "topic": "frigate/tracked_object_update", "payload": {"type": "face", "id": "2.0-person", "name": "Jordan", "score": 0.93, "camera": "front_door"}}
+{"t": 4.5, "topic": "frigate/events", "payload": {"type": "update", "after": {"id": "2.0-person", "camera": "front_door", "label": "person", "score": 0.93, "box": [400, 80, 480, 380], "current_zones": ["ahead_near"], "stationary": false, "sub_label": ["Jordan", 0.93]}}}
+{"t": 7.0, "say": "who's there"}
+{"t": 9.0, "say": "what's ahead"}
+{"t": 12.0, "say": "describe the room"}
+{"t": 17.0, "say": "is the path clear"}
+{"t": 20.0, "say": "what's on my right"}
+{"t": 22.0, "say": "where is my cup"}
+{"t": 24.0, "say": "is there a table"}
+{"t": 26.0, "say": "where is Morgan"}
+{"t": 28.0, "topic": "frigate/events", "payload": {"type": "end", "after": {"id": "2.0-person", "camera": "front_door", "label": "person", "end_time": 1.0, "sub_label": ["Jordan", 0.93]}}}
+{"t": 29.0, "say": "where is Jordan"}
+{"t": 31.0, "say": "how many people"}
+{"t": 33.0, "say": "quiet"}
+{"t": 35.0, "say": "status"}
+{"t": 37.0, "topic": "frigate/front_door/status/detect", "payload": "offline"}

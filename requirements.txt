@@ -1,0 +1,16 @@
+# Core
+paho-mqtt>=1.6
+PyYAML>=6.0
+requests>=2.28
+numpy>=1.24
+sounddevice>=0.4.6     # microphone and speaker (Linux also needs: sudo apt install libportaudio2)
+vosk>=0.3.45           # offline speech recognition
+pynput>=1.7            # push-to-talk key (needs a desktop session)
+
+# Optional
+pyttsx3>=2.90          # speech with the system voice (Windows/macOS); Linux can use espeak-ng instead
+pytesseract>=0.3.10    # "read the sign" (also install the Tesseract program)
+Pillow>=10.0
+
+# Tests
+pytest>=7

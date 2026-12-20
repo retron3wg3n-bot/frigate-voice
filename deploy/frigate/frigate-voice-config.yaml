@@ -1,0 +1,68 @@
+# Copy to config.yaml and edit (install.sh does this). Values are set for my
+# setup: camera front_door, detect 896x512. Relative paths are found from any folder.
+
+frigate:
+  mqtt_host: 127.0.0.1
+  mqtt_port: 1883
+  mqtt_user: null
+  mqtt_password: null
+  topic_prefix: frigate
+  api_url: http://127.0.0.1:5000      # Frigate's internal API port (no login); keep it local
+  go2rtc_url: http://127.0.0.1:1984   # full-resolution frames for sign reading
+  camera: reolink1                    # must match the camera name in Frigate's config.yml
+  detect_width: 896                   # must match Frigate's detect width/height
+  detect_height: 512
+  vertical_fov_deg: 60                # calibrate: used only when an object has no zone
+  stale_s: 30
+  mirror: false                       # true if the camera faces the user (swaps left and right)
+  seed_from_api: true                 # load furniture already in view from Frigate at start-up
+
+# Frigate zone name -> [direction, range]. The default is the 3x3 grid from the README
+# (left_close ... right_far). Only list zones here if you named them differently.
+# zones:
+#   hallway_left_near: [left, near]
+
+faces:
+  min_score: 0.8              # trust a face update's name before Frigate sets the sub_label
+  announce_arrivals: true     # "Jordan is here, left."
+  arrival_cooldown_s: 60
+  known_names: [Jordan, Morgan]   # example: used if Frigate's Face Library can't be read
+
+alerts:
+  enabled: true
+  cooldown_s: 6
+  max_per_minute: 20
+  min_score: 0.6
+  close_m: 1.5
+  near_m: 3.0
+  approach_window_s: 3
+  approach_growth: 1.15
+  max_age_s: 2                # set 0 if Frigate runs on another machine with a different clock
+
+speech_out:
+  engine: auto                # auto | piper | espeak | pyttsx3 | print
+  piper_binary: piper
+  piper_model: null           # example: models/en_US-lessac-medium.onnx
+  rate_wpm: 175
+  volume: 1.0
+  pan: true                   # left warnings in the left ear, right in the right
+  far_ear_gain: 0.25
+  output_device: null
+  earcons: true               # short tones when listening starts and stops
+
+speech_in:
+  engine: vosk                # vosk | text | none
+  vosk_model: models/vosk-model-small-en-us-0.15
+  mode: push_to_talk          # push_to_talk | wake_word
+  ptt_keys: [f9, page_down]   # page_down = the "next" button on most presentation clickers
+  wake_word: assistant
+  listen_seconds: 6
+  input_device: null
+
+sign_reading:
+  enabled: true
+  max_words: 15
+  min_confidence: 60
+  tesseract_cmd: null         # Windows example: C:/Program Files/Tesseract-OCR/tesseract.exe
+
+log_dir: logs

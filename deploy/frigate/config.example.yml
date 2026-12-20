@@ -1,0 +1,107 @@
+# Frigate NVR configuration for Frigate Voice: reference version of my setup
+# (Frigate 0.18.3, camera reolink1, Phases 1-5). Copy to ~/frigate/config/config.yml.
+#
+# Replace CAMERA_IP with your camera's address. The camera password is not written here:
+# Frigate fills in {FRIGATE_RTSP_PASSWORD} from the environment variable of the same name,
+# which is set in docker-compose.yml.
+#
+# My exact live file (passwords removed) is config.yml in this folder.
+
+mqtt:                       # Phase 5: Frigate Voice needs MQTT (false in Phases 1-4)
+  enabled: true
+  host: mosquitto           # the container name from docker-compose.yml
+  port: 1883
+  topic_prefix: frigate
+
+ffmpeg:
+  input_args: preset-rtsp-generic
+
+detectors:                  # Phase 2: Google Coral USB
+  coral:
+    type: edgetpu
+    device: usb
+
+record:                     # Phase 3: recording
+  enabled: true
+  continuous:
+    days: 0
+  motion:
+    days: 7
+  alerts:
+    retain:
+      days: 14
+    pre_capture: 5
+    post_capture: 5
+
+cameras:
+  reolink1:
+    ffmpeg:
+      inputs:
+        - path: rtsp://admin:{FRIGATE_RTSP_PASSWORD}@CAMERA_IP:554/h265Preview_01_main
+          roles:
+            - record        # Phase 3: main stream for recording
+        - path: rtsp://admin:{FRIGATE_RTSP_PASSWORD}@CAMERA_IP:554/h265Preview_01_sub
+          roles:
+            - detect        # Phase 1: sub stream for detection
+    detect:                 # must match detect_width/detect_height in Frigate Voice's config.yaml
+      enabled: true
+      width: 896
+      height: 512
+      fps: 5
+    onvif:                  # Phase 4: pan/tilt
+      host: CAMERA_IP
+      port: 8000
+      user: admin
+      password: "{FRIGATE_RTSP_PASSWORD}"
+    objects:
+      track:                # Phase 2 labels, plus what Frigate Voice describes around a house
+        - person
+        - car
+        - dog
+        - cat
+        - bicycle
+        - chair             # obstacles: spoken as warnings when ahead and close
+        - couch
+        - bed
+        - dining table
+        - bench
+        - toilet
+        - sink
+        - refrigerator
+        - oven
+        - tv
+        - potted plant
+        - backpack
+        - suitcase
+        - handbag
+        - umbrella
+        - microwave         # items: found and described on request, never a warning
+        - laptop
+        - cell phone
+        - remote
+        - cup
+        - bottle
+        - bowl
+        - book
+        - clock
+        - vase
+        - teddy bear
+    zones:                  # Phase 5: 3x3 grid, direction (left/ahead/right) x distance (far/near/close)
+      left_far:    { coordinates: "0,0,0.35,0,0.35,0.62,0,0.62", inertia: 2 }
+      left_near:   { coordinates: "0,0.62,0.35,0.62,0.35,0.82,0,0.82", inertia: 2 }
+      left_close:  { coordinates: "0,0.82,0.35,0.82,0.35,1,0,1", inertia: 2 }
+      ahead_far:   { coordinates: "0.35,0,0.65,0,0.65,0.62,0.35,0.62", inertia: 2 }
+      ahead_near:  { coordinates: "0.35,0.62,0.65,0.62,0.65,0.82,0.35,0.82", inertia: 2 }
+      ahead_close: { coordinates: "0.35,0.82,0.65,0.82,0.65,1,0.35,1", inertia: 2 }
+      right_far:   { coordinates: "0.65,0,1,0,1,0.62,0.65,0.62", inertia: 2 }
+      right_near:  { coordinates: "0.65,0.62,1,0.62,1,0.82,0.65,0.82", inertia: 2 }
+      right_close: { coordinates: "0.65,0.82,1,0.82,1,1,0.65,1", inertia: 2 }
+
+semantic_search:
+  enabled: true
+
+face_recognition:           # Phase 5 (Frigate 0.16 or newer); "small" runs on the CPU (needs AVX2)
+  enabled: true
+  model_size: small
+
+version: 0.18-0

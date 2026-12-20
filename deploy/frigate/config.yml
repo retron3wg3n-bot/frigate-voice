@@ -1,0 +1,109 @@
+mqtt:
+  enabled: true
+  host: mosquitto        # Frigate Voice: the container name from docker-compose.yml
+  port: 1883
+  topic_prefix: frigate
+
+# Add basic ffmpeg settings for Reolink
+ffmpeg:
+  input_args: preset-rtsp-generic
+
+objects:
+  track:
+    - person
+    - chair
+    - desk
+    - doorway
+
+detectors:
+  coral:
+    type: edgetpu
+    devices: usb
+
+record:
+  enabled: true
+  continuous:
+    days: 0
+  motion:
+    days: 7
+
+cameras:
+  reolink1:  # Name of our camera
+    enabled: true
+    ffmpeg:
+      inputs:
+        - path: rtsp://admin:{FRIGATE_RTSP_PASSWORD}@CAMERA_IP:554/h265Preview_01_main
+          roles:
+            - record
+        - path: rtsp://admin:{FRIGATE_RTSP_PASSWORD}@CAMERA_IP:554/h265Preview_01_sub
+          roles:
+            - detect
+    onvif:
+      host: CAMERA_IP
+      port: 8000
+      user: admin
+      password: "{FRIGATE_RTSP_PASSWORD}"
+
+    detect:
+      enabled: true
+      width: 896
+      height: 512
+      fps: 5
+    record:
+      enabled: true
+      alerts:
+        retain:
+          days: 14
+        pre_capture: 5
+        post_capture: 5
+
+    # Frigate Voice (Phase 5): object list and 3x3 zone grid
+    objects:
+      track:             # Phase 2 labels, plus what Frigate Voice describes around a house.
+        - person         # If Frigate rejects a label your model doesn't have, remove that line.
+        - car            # Multi-word labels are written with a space, as in Frigate's object list.
+        - dog
+        - cat
+        - bicycle
+        - chair          # obstacles: spoken as warnings when ahead and close
+        - couch
+        - bed
+        - dining table
+        - bench
+        - toilet
+        - sink
+        - refrigerator
+        - oven
+        - tv
+        - potted plant
+        - backpack
+        - suitcase
+        - handbag
+        - umbrella
+        - microwave      # items: found and described on request, never a warning
+        - laptop
+        - cell phone
+        - remote
+        - cup
+        - bottle
+        - bowl
+        - book
+        - clock
+        - vase
+        - teddy bear
+    zones:               # 3x3 grid: direction (left/ahead/right) x distance (far/near/close)
+      left_far:    { coordinates: "0,0,0.35,0,0.35,0.62,0,0.62", inertia: 2 }
+      left_near:   { coordinates: "0,0.62,0.35,0.62,0.35,0.82,0,0.82", inertia: 2 }
+      left_close:  { coordinates: "0,0.82,0.35,0.82,0.35,1,0,1", inertia: 2 }
+      ahead_far:   { coordinates: "0.35,0,0.65,0,0.65,0.62,0.35,0.62", inertia: 2 }
+      ahead_near:  { coordinates: "0.35,0.62,0.65,0.62,0.65,0.82,0.35,0.82", inertia: 2 }
+      ahead_close: { coordinates: "0.35,0.82,0.65,0.82,0.65,1,0.35,1", inertia: 2 }
+      right_far:   { coordinates: "0.65,0,1,0,1,0.62,0.65,0.62", inertia: 2 }
+      right_near:  { coordinates: "0.65,0.62,1,0.62,1,0.82,0.65,0.82", inertia: 2 }
+      right_close: { coordinates: "0.65,0.82,1,0.82,1,1,0.65,1", inertia: 2 }
+version: 0.18-0
+semantic_search:
+  enabled: true
+face_recognition:
+  enabled: true
+  model_size: small

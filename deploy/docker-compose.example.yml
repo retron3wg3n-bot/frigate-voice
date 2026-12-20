@@ -1,0 +1,38 @@
+# Example ~/frigate/docker-compose.yml with Mosquitto added for Frigate Voice.
+# MERGE with your existing file: keep your own image tag, volumes and password.
+# Changes for Frigate Voice are marked  # <-- Frigate Voice
+services:
+  frigate:
+    container_name: frigate
+    image: ghcr.io/blakeblackshear/frigate:stable
+    restart: unless-stopped
+    stop_grace_period: 30s
+    shm_size: "512mb"
+    devices:
+      - /dev/bus/usb:/dev/bus/usb          # Google Coral USB
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - ./config:/config
+      - ./storage:/media/frigate
+      - type: tmpfs
+        target: /tmp/cache
+        tmpfs:
+          size: 1000000000
+    ports:
+      - "8971:8971"                        # Frigate web UI (login)
+      - "8554:8554"                        # RTSP restream
+      - "127.0.0.1:5000:5000"              # <-- Frigate Voice: API, this laptop only (no login)
+      - "127.0.0.1:1984:1984"              # <-- Frigate Voice: go2rtc frames, this laptop only
+    environment:
+      FRIGATE_RTSP_PASSWORD: "CHANGE_ME_TO_A_LONG_RANDOM_PASSWORD"
+    depends_on:
+      - mosquitto                          # <-- Frigate Voice
+
+  mosquitto:                               # <-- Frigate Voice: the MQTT broker
+    container_name: mosquitto
+    image: eclipse-mosquitto:2
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1883:1883"              # this laptop only
+    volumes:
+      - ./mosquitto/config:/mosquitto/config

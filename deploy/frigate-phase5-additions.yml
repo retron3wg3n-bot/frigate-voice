@@ -1,0 +1,64 @@
+# Phase 5: connect Frigate Voice.  ADD these to ~/frigate/config/config.yml.
+# Keep everything from Phases 1-4 (camera inputs, record, onvif) and your model/detector
+# settings exactly as they are. Replace only the existing `mqtt:` block.
+
+mqtt:
+  enabled: true          # was false in Phases 1-4; Frigate Voice needs it
+  host: mosquitto        # the container name from docker-compose.yml
+  port: 1883
+
+# Only if you do NOT already have a detectors: section (a custom YOLO setup may have one):
+# detectors:
+#   coral:
+#     type: edgetpu
+#     device: usb
+
+face_recognition:        # Frigate 0.16 or newer
+  enabled: true
+  model_size: small
+
+cameras:
+  front_door:            # merge into your existing front_door block (do not duplicate it)
+    objects:
+      track:             # Phase 2 labels, plus what Frigate Voice describes around a house.
+        - person         # If Frigate rejects a label your model doesn't have, remove that line.
+        - car            # Multi-word labels are written with a space, as in Frigate's object list.
+        - dog
+        - cat
+        - bicycle
+        - chair          # obstacles: spoken as warnings when ahead and close
+        - couch
+        - bed
+        - dining table
+        - bench
+        - toilet
+        - sink
+        - refrigerator
+        - oven
+        - tv
+        - potted plant
+        - backpack
+        - suitcase
+        - handbag
+        - umbrella
+        - microwave      # items: found and described on request, never a warning
+        - laptop
+        - cell phone
+        - remote
+        - cup
+        - bottle
+        - bowl
+        - book
+        - clock
+        - vase
+        - teddy bear
+    zones:               # 3x3 grid: direction (left/ahead/right) x distance (far/near/close)
+      left_far:    { coordinates: "0,0,0.35,0,0.35,0.62,0,0.62", inertia: 2 }
+      left_near:   { coordinates: "0,0.62,0.35,0.62,0.35,0.82,0,0.82", inertia: 2 }
+      left_close:  { coordinates: "0,0.82,0.35,0.82,0.35,1,0,1", inertia: 2 }
+      ahead_far:   { coordinates: "0.35,0,0.65,0,0.65,0.62,0.35,0.62", inertia: 2 }
+      ahead_near:  { coordinates: "0.35,0.62,0.65,0.62,0.65,0.82,0.35,0.82", inertia: 2 }
+      ahead_close: { coordinates: "0.35,0.82,0.65,0.82,0.65,1,0.35,1", inertia: 2 }
+      right_far:   { coordinates: "0.65,0,1,0,1,0.62,0.65,0.62", inertia: 2 }
+      right_near:  { coordinates: "0.65,0.62,1,0.62,1,0.82,0.65,0.82", inertia: 2 }
+      right_close: { coordinates: "0.65,0.82,1,0.82,1,1,0.65,1", inertia: 2 }
