@@ -1,5 +1,7 @@
 # Frigate Voice
 
+By Donald Parchment
+
 I built Frigate Voice as a voice assistant for people who are blind or have low vision. It
 watches the room through a camera and tells you, out loud, what's around you: obstacles in your
 path, people coming toward you, and who they are. It runs completely locally, so no video, faces
