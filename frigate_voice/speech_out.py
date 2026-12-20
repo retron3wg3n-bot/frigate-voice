@@ -473,6 +473,8 @@ class Speaker:
         self.on_start: Callable[[str, dict | None], None] | None = None
         # Whether it has been called for this message.
         self._start_fired = False
+        # Called on the speaker thread each time it runs out of things to say. Not set yet.
+        self.on_idle: Callable[[], None] | None = None
         # Log which engine is in use.
         log.info("Speech engine: %s", type(self.backend).__name__)
 
@@ -674,3 +676,15 @@ class Speaker:
                     self._current = None
                     # Ignore the microphone a little longer, so echoes aren't heard as commands.
                     self._busy_until = time.time() + 0.4
+                    # Is there nothing left to say?
+                    idle = not self._queue
+            # If so, and the app wants to know (the lock is free, so it may call say)...
+            if idle and self.on_idle is not None:
+                # This may fail.
+                try:
+                    # ...tell it.
+                    self.on_idle()
+                # If it failed...
+                except Exception:  # noqa: BLE001
+                    # ...log it and carry on.
+                    log.exception("on_idle callback failed")

@@ -119,8 +119,11 @@ class AlertPolicy:
         return P_INFO
 
     # Decide whether to speak a warning now. Called for each object update.
-    def evaluate(self, obj: TrackedObject, now: float) -> Alert | None:
-        """Should this object update be spoken now?"""
+    def evaluate(self, obj: TrackedObject, now: float, check_age: bool = True) -> Alert | None:
+        """Should this object update be spoken now?
+
+        check_age=False rechecks an object from what is known now, not from a new camera frame.
+        """
         # Short name for the warning settings.
         a = self.cfg.alerts
         # Warnings are switched off in the settings...
@@ -134,7 +137,7 @@ class AlertPolicy:
             # ...so stay silent.
             return None
         # The camera frame is too old...
-        if a.max_age_s and now - obj.frame_time > a.max_age_s:
+        if check_age and a.max_age_s and now - obj.frame_time > a.max_age_s:
             return None  # describes a scene that has already changed
         # Is it getting closer?
         approaching = obj.approaching(now, a.approach_window_s, a.approach_growth)

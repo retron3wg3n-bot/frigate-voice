@@ -20,7 +20,7 @@ from pathlib import Path
 # The app's version number.
 from . import __version__
 # Message priorities and the warning rules.
-from .alerts import P_RESPONSE, P_STATUS, AlertPolicy
+from .alerts import P_RESPONSE, P_STATUS, P_URGENT, AlertPolicy, sort_key
 # The settings.
 from .config import Config, load_config
 # The connection to Frigate.
@@ -150,6 +150,12 @@ class App:
         self._seed_tried = 0.0
         # Have the voice tell us when it starts speaking, to measure delays.
         self.speaker.on_start = self._on_speech_start
+        # Objects whose urgent warning couldn't be spoken because the voice was busy.
+        self._missed: set[str] = set()
+        # Stops two threads deciding on warnings at once.
+        self._alert_lock = threading.Lock()
+        # Have the voice tell us when it's free, to speak them.
+        self.speaker.on_idle = self.speak_missed
         # Make the log folder if needed.
         Path(cfg.log_dir).mkdir(parents=True, exist_ok=True)
         # Open today's log file, adding to the end.
@@ -325,6 +331,13 @@ class App:
 
     # Decide whether to speak about an object.
     def _consider(self, obj, now: float) -> None:
+        # One thread at a time.
+        with self._alert_lock:
+            # Decide.
+            self._consider_locked(obj, now)
+
+    # The same, with the lock held.
+    def _consider_locked(self, obj, now: float) -> None:
         # If warnings are off or the camera is down...
         if self.state.muted or self.state.camera_online is False:
             # ...don't.
@@ -336,10 +349,7 @@ class App:
         # If there's a warning that matters more than any arrival:
         if alert and (arrival is None or alert.priority < arrival.priority):
             # Say it.
-            if self.say(alert.text, alert.priority, alert.pan, kind="warning", object_id=obj.id,
-                        origin=obj.frame_time):
-                # If it was spoken, remember so as not to repeat it.
-                self.policy.mark_spoken(alert, obj, now)
+            self._warn(alert, obj, now)
         # Otherwise, if someone arrived:
         elif arrival:
             # Say it.
@@ -347,6 +357,60 @@ class App:
                         origin=obj.frame_time):
                 # If it was spoken, remember it.
                 self.policy.mark_spoken(arrival, obj, now)
+
+    # Speak a warning. If it's urgent and the voice is busy, keep it for later.
+    def _warn(self, alert, obj, now: float) -> None:
+        # Say it.
+        if self.say(alert.text, alert.priority, alert.pan, kind="warning", object_id=obj.id,
+                    origin=obj.frame_time):
+            # If it was spoken, remember so as not to repeat it.
+            self.policy.mark_spoken(alert, obj, now)
+            # It's no longer missed.
+            self._missed.discard(obj.id)
+        # If it wasn't, and it's urgent...
+        elif alert.priority <= P_URGENT:
+            # ...keep it.
+            self._missed.add(obj.id)
+
+    # Speak the most urgent warning that was missed, if it's still true.
+    def speak_missed(self) -> None:
+        """Called when the voice is free, and every second. Frigate may send nothing more about an
+        obstacle that stays put, so its warning can't wait for the next message. Each one is checked
+        again against what is in view now, because the scene may have changed."""
+        # One thread at a time.
+        with self._alert_lock:
+            # If nothing was missed...
+            if not self._missed:
+                # ...there's nothing to do.
+                return
+            # If warnings are off, the camera is down or the app is closing...
+            if self.state.muted or self.state.camera_online is False or self._stop.is_set():
+                # ...forget them.
+                self._missed.clear()
+                # Done.
+                return
+            # While the user is giving a command...
+            if getattr(self.voice, "listening", False):
+                # ...wait, or the microphone would miss it.
+                return
+            # The time now.
+            now = time.time()
+            # Those still in view.
+            objs = [o for o in self.world.visible(now) if o.id in self._missed]
+            # Forget the rest.
+            self._missed = {o.id for o in objs}
+            # Most urgent first:
+            for obj in sorted(objs, key=lambda o: sort_key(o, self.policy, now)):
+                # Does it still need a warning?
+                alert = self.policy.evaluate(obj, now, check_age=False)
+                # Forget it (_warn keeps it if it's urgent and the voice is busy again).
+                self._missed.discard(obj.id)
+                # If it does...
+                if alert is not None:
+                    # ...speak it. The others wait until it's finished.
+                    self._warn(alert, obj, now)
+                    # Done for now.
+                    return
 
     # Frigate went online or offline.
     def _set_frigate(self, online: bool) -> None:
@@ -616,6 +680,8 @@ class App:
                 self.world.visible(now)  # expires stale objects
                 # Load what's already in view, if wanted.
                 self.seed_from_frigate(now)
+                # Speak any urgent warning that had to wait.
+                self.speak_missed()
                 if now - last_cpu >= 10:  # evidence for "average CPU at or below 80%"
                     # Reset the timer.
                     last_cpu = now
@@ -708,6 +774,8 @@ class App:
 
     # Close everything tidily.
     def shutdown(self) -> None:
+        # No more warnings (Ctrl+C gets here without calling stop).
+        self._stop.set()
         # Say goodbye.
         self.say("Navigation off.", P_STATUS, queue_if_busy=True, kind="status")
         # Wait up to 5 seconds for it to be spoken.

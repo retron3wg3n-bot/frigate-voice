@@ -41,7 +41,7 @@ up the first object detection model in Frigate and took part in the live tests.
 | Commands not understood | below 20% | 9 of 37 (24%): **target missed** |
 | Detection rate | 5 fps | 5.0 fps |
 | CPU use | average ≤ 80% | 14–28% average per run |
-| Automated tests | all pass | 114 of 114 |
+| Automated tests | all pass | 125 of 125 |
 
 ## Credits
 
@@ -129,7 +129,8 @@ announced as new warnings.
 | Background | Everything else | Only on "What's ahead?" |
 
 Each object is announced at most once every 6 seconds unless it starts approaching or changes
-direction. A warning about an old frame is dropped, not spoken late.
+direction. A warning about an old frame is dropped, not spoken late. If an urgent warning can't be spoken
+because another one is playing, it's checked again and spoken as soon as the voice is free.
 
 ## Quick setup (Debian laptop with Frigate in Docker)
 
