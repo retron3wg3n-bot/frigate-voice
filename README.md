@@ -15,6 +15,10 @@ accelerator. My Python app listens to Frigate over MQTT, keeps track of what's i
 handles the speech: offline voice commands, spoken answers, and prioritized warnings panned
 to the side the object is on.
 
+This began as a two-person software engineering capstone (December 2026). I designed and wrote the
+application, its tests and its documentation, and set up the hardware and Frigate. My teammate set
+up the first object detection model in Frigate and took part in the live tests.
+
 ![Frigate Voice demo: spoken warnings, a room description and answers to questions, replayed from recorded Frigate messages](docs/images/demo.gif)
 
 *The built-in demo replay (`--replay samples/demo_replay.jsonl --dry-run`): what the app says, and which side it plays on, with no camera or microphone needed.*
