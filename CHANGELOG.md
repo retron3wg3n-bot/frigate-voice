@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.3 (2026-12-19)
+
+- The demo replay (`--replay ... --dry-run`) works straight after cloning: with no `config.yaml`,
+  a replay uses `config.example.yaml`, so it knows the example names. Before, "where is Jordan"
+  got "Sorry, I didn't catch that." A normal run still uses the built-in defaults and warns, and
+  a file named with `-c` is never swapped for the example.
+- Tests: 89 (1 new).
+
 ## 0.2.2 (2026-12-07)
 
 Fix for the app aborting with "double free or corruption (out)" during the first live run.

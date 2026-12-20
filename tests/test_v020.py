@@ -519,3 +519,27 @@ def test_frigate_config_files_match_the_app():
     assert (detect["width"], detect["height"]) == (c.frigate.detect_width, c.frigate.detect_height)
     # Every object the user can ask for must be one the app knows.
     assert set(OBJECT_WORDS.values()) <= set(DEFAULT_OBJECTS)
+
+
+# ------------------------------------------------------------------ demo replay settings
+
+# A demo replay with no config.yaml uses the example settings; a normal run doesn't.
+def test_replay_without_config_uses_example_settings(tmp_path, monkeypatch):
+    # The function under test.
+    from frigate_voice.app import choose_config
+    # A project folder holding only the example settings.
+    project = tmp_path / "project"
+    project.mkdir()
+    (project / "config.example.yaml").write_text("frigate:\n  camera: front_door\n")
+    # Point the app at that folder, and run from an empty folder.
+    monkeypatch.setattr("frigate_voice.config.PROJECT_DIR", project)
+    monkeypatch.chdir(tmp_path)
+    # A replay falls back to the example.
+    assert choose_config("config.yaml", replay=True) == project / "config.example.yaml"
+    # A normal run keeps the built-in defaults (and warns).
+    assert choose_config("config.yaml", replay=False) is None
+    # A file named with -c is never swapped for the example.
+    assert choose_config("mine.yaml", replay=True) is None
+    # Once config.yaml exists, it wins.
+    (project / "config.yaml").write_text("frigate:\n  camera: porch\n")
+    assert choose_config("config.yaml", replay=True) == project / "config.yaml"

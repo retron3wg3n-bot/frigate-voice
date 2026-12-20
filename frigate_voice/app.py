@@ -749,6 +749,23 @@ def find_config(name: str) -> Path | None:
     return None
 
 
+# Find the settings file, falling back to the example settings for a demo replay.
+def choose_config(name: str, replay: bool) -> Path | None:
+    """find_config, plus: a --replay run with no config.yaml uses config.example.yaml.
+
+    The demo replay then knows the example names, so it works straight after cloning.
+    A file named with -c is never swapped for the example.
+    """
+    # Look for the settings file asked for.
+    path = find_config(name)
+    # If it's missing, this is a replay, and no other file was named...
+    if path is None and replay and name == "config.yaml":
+        # ...use the example settings instead.
+        path = find_config("config.example.yaml")
+    # The file to use, or None for the built-in defaults.
+    return path
+
+
 # The program starts here (called from __main__.py).
 def main(argv: list[str] | None = None) -> None:
     # Set up the command-line options.
@@ -779,8 +796,8 @@ def main(argv: list[str] | None = None) -> None:
     # Set up the log messages shown in the terminal.
     logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO,
                         format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-    # Find the settings file.
-    cfg_path = find_config(args.config)
+    # Find the settings file (a demo replay falls back to config.example.yaml).
+    cfg_path = choose_config(args.config, replay=bool(args.replay))
     # Load it.
     cfg = load_config(cfg_path)
     # If there isn't one...
