@@ -37,6 +37,10 @@ capture, detection, tracking, face recognition and recording; Frigate Voice uses
 Also used: Eclipse Mosquitto, paho-mqtt, Vosk, espeak-ng, Piper, Tesseract OCR and the Python
 packages in `requirements.txt`, each under its own open-source license.
 
+## License
+
+Frigate Voice is released under the [MIT License](LICENSE).
+
 ---
 
 ## How it works
