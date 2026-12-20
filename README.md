@@ -1,5 +1,7 @@
 # Frigate Voice
 
+[![CI](https://github.com/retron3wg3n-bot/frigate-voice/actions/workflows/ci.yml/badge.svg)](https://github.com/retron3wg3n-bot/frigate-voice/actions/workflows/ci.yml)
+
 By Donald Parchment
 
 I built Frigate Voice as a voice assistant for people who are blind or have low vision. It
@@ -34,7 +36,7 @@ to the side the object is on.
 | Answer latency | ≤ 2 s | 37 of 37 within 2 s (max 0.80 s after recognition) |
 | Detection rate | 5 fps | 5.0 fps |
 | CPU use | average ≤ 80% | 14–28% average per run |
-| Automated tests | all pass | 88 of 88 |
+| Automated tests | all pass | 89 of 89 |
 
 ## Credits
 

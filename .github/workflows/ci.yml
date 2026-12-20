@@ -1,0 +1,51 @@
+# Checks every push to master and every pull request: lint, tests and the demo replay.
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+# The jobs only need to read the code.
+permissions:
+  contents: read
+
+# A newer push to the same branch replaces a run that is still going.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install ruff==0.17.8
+      # Real mistakes only (syntax errors, undefined names, unused imports), not style.
+      - run: ruff check --select E9,F --output-format github .
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      # sounddevice needs the PortAudio library, even with no sound card.
+      - run: sudo apt-get update && sudo apt-get install -y libportaudio2
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+      # Runs the whole app on recorded Frigate messages, with no camera or microphone.
+      - name: Demo replay
+        run: timeout 120 python -m frigate_voice --replay samples/demo_replay.jsonl --dry-run
